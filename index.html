@@ -190,6 +190,136 @@
       color: #fff;
     }
 
+    .transmissions {
+      margin-bottom: 3.5rem;
+    }
+
+    .transmissions[hidden] {
+      display: none;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 28px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .section-title .live {
+      margin-left: auto;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #ff7a59;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .section-title .live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .tx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .tx-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 15px 35px -15px rgba(0, 0, 0, 0.8);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .tx-card:hover {
+      border-color: rgba(226, 88, 34, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .tx-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      background: #0b0e15;
+    }
+
+    .tx-card.no-image img {
+      display: none;
+    }
+
+    .tx-body {
+      padding: 1rem 1.1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      flex: 1;
+    }
+
+    .tx-text {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      white-space: pre-line;
+      display: -webkit-box;
+      -webkit-line-clamp: 7;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tx-meta {
+      margin-top: auto;
+      display: flex;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-meta .date {
+      margin-right: auto;
+    }
+
+    .tx-follow {
+      display: inline-block;
+      margin-top: 1.4rem;
+      font-size: 0.88rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .tx-follow:hover {
+      color: var(--accent-hover);
+    }
+
     footer {
       font-size: 0.85rem;
       color: var(--text-muted);
@@ -256,10 +386,89 @@
       </div>
     </div>
 
+    <section class="transmissions" id="transmissions" hidden>
+      <h2 class="section-title">Transmissions <span class="live">Live from Bluesky</span></h2>
+      <div class="tx-grid" id="tx-grid"></div>
+      <a class="tx-follow" href="https://bsky.app/profile/smitsky.nl" target="_blank" rel="me noopener">Follow @smitsky.nl on Bluesky &rarr;</a>
+    </section>
+
     <footer>
       &copy; Johannes Smits. All rights reserved.
     </footer>
   </div>
+
+  <script>
+    // Shows Johannes' own English Bluesky posts about Counted. Hides itself on any failure.
+    (function () {
+      var ACTOR = 'smitsky.nl';
+      var MAX = 6;
+      var API = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=' +
+        encodeURIComponent(ACTOR) + '&filter=posts_no_replies&limit=100';
+
+      function isAboutCounted(post) {
+        var rec = post.record || {};
+        var text = rec.text || '';
+        var ext = (post.embed && (post.embed.external || (post.embed.media && post.embed.media.external))) || null;
+        var langs = rec.langs || [];
+        var english = langs.length === 0 || langs.indexOf('en') !== -1;
+        var mentions = /\bCounted\b/.test(text) || (ext && /counted\.johannessmits\.nl/.test(ext.uri || ''));
+        return english && mentions;
+      }
+
+      function thumbOf(post) {
+        var e = post.embed || {};
+        var media = e.media || e;
+        if (media.images && media.images.length) return { src: media.images[0].thumb, alt: media.images[0].alt || '' };
+        if (media.external && media.external.thumb) return { src: media.external.thumb, alt: media.external.title || '' };
+        return null;
+      }
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+
+      function card(post) {
+        var rkey = post.uri.split('/').pop();
+        var a = el('a', 'tx-card');
+        a.href = 'https://bsky.app/profile/' + ACTOR + '/post/' + rkey;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        var t = thumbOf(post);
+        var img = el('img');
+        if (t) { img.src = t.src; img.alt = t.alt; img.loading = 'lazy'; } else { a.classList.add('no-image'); }
+        a.appendChild(img);
+        var body = el('div', 'tx-body');
+        body.appendChild(el('div', 'tx-text', (post.record.text || '').trim()));
+        var meta = el('div', 'tx-meta');
+        var d = new Date(post.record.createdAt || post.indexedAt);
+        meta.appendChild(el('span', 'date', d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })));
+        meta.appendChild(el('span', null, '♥ ' + (post.likeCount || 0)));
+        meta.appendChild(el('span', null, '↻ ' + (post.repostCount || 0)));
+        meta.appendChild(el('span', null, '💬 ' + (post.replyCount || 0)));
+        body.appendChild(meta);
+        a.appendChild(body);
+        return a;
+      }
+
+      fetch(API)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          var posts = (data.feed || [])
+            .filter(function (item) { return !item.reason && item.post && item.post.author && item.post.author.handle === ACTOR; })
+            .map(function (item) { return item.post; })
+            .filter(isAboutCounted)
+            .slice(0, MAX);
+          if (!posts.length) return;
+          var grid = document.getElementById('tx-grid');
+          posts.forEach(function (p) { grid.appendChild(card(p)); });
+          document.getElementById('transmissions').hidden = false;
+        })
+        .catch(function () { /* stay hidden */ });
+    })();
+  </script>
 
 </body>
 </html>
