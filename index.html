@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Counted, Johannes Smits | Sci-Fi Novel — Coming January 2027</title>
-  <meta name="description" content="The ledger is open. Everything is counted. A sci-fi novel by Johannes Smits — coming January 2027.">
+  <title>Counted, Johannes Smits | Sci-Fi Novel — Out 1 January 2027</title>
+  <meta name="description" content="The ledger is open. Everything is counted. A sci-fi novel by Johannes Smits, the sequel to Nemesis. Out 1 January 2027; pre-order now on Apple Books.">
   <meta name="author" content="Johannes Smits">
 
   <!-- Open Graph Meta Tags (WhatsApp, Facebook, LinkedIn, etc.) -->
@@ -348,6 +348,45 @@
         font-size: 2.5rem;
       }
     }
+    .buy-now-wrapper {
+      margin: 0 0 1rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .buy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 0.75rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 6px;
+      box-shadow: 0 0 20px rgba(226, 88, 34, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .buy-btn:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .buy-note {
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 800px) {
+      .buy-now-wrapper {
+        align-items: center;
+      }
+    }
   </style>
   <!-- GoatCounter: privacy-friendly visitor stats, no cookies -->
   <script>
@@ -362,7 +401,7 @@
 
   <div class="container">
     <header>
-      <span class="badge">Coming January 2027</span>
+      <span class="badge" id="badge">Pre-order now · Out 1 January 2027</span>
       <h1>Counted</h1>
       <div class="author">by Johannes Smits</div>
     </header>
@@ -375,6 +414,10 @@
       <div class="synopsis">
         <div class="tagline-quote">
           "The ledger is open. Everything is counted."
+        </div>
+        <div class="buy-now-wrapper">
+          <a data-goatcounter-click="counted:apple-books" class="buy-btn" id="buyBtn" href="https://books.apple.com/nl/book/counted/id6847542078" target="_blank" rel="noopener noreferrer">Pre-order on Apple Books &rarr;</a>
+          <span class="buy-note" id="buyNote">Out 1 January 2027. Other stores follow later.</span>
         </div>
         <p>
           The ship is running out of everything. Air, water, reaction mass — four lines on a graph, all bending the same way. The war Mala started isn't something she can finish on fumes.
@@ -475,5 +518,14 @@
     })();
   </script>
 
+  <script>
+    // From release day on, the pre-order wording becomes "out now".
+    (function () {
+      if (new Date() < new Date('2027-01-01T00:00:00')) return;
+      document.getElementById('badge').textContent = 'Out now';
+      document.getElementById('buyBtn').innerHTML = 'Buy on Apple Books &rarr;';
+      document.getElementById('buyNote').textContent = 'Other stores follow later.';
+    })();
+  </script>
 </body>
 </html>
